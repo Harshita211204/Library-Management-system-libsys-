@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions | LibSys</title>
+    <!-- Load Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom styles for aesthetic enhancements */
+        :root {
+            --primary-color: #4f46e5; /* Indigo 600 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+        }
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+        /* Custom scrollbar for better look */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #9ca3af; /* Gray 400 */
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background-color: #f3f4f6; /* Light background */
+        }
+        .tab-button {
+            transition: all 0.2s;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#4f46e5', /* Indigo 600 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-screen flex overflow-hidden"> <!-- Fixed layout container -->
+
+    <!-- 
+        ==================================================
+        1. SIDEBAR NAVIGATION (Fixed)
+        ==================================================
+    -->
+    <aside id="sidebar" class="sidebar fixed z-30 inset-y-0 left-0 w-64 bg-primary text-white p-4 space-y-6 transform -translate-x-full sm:relative sm:translate-x-0 sm:shadow-xl custom-scrollbar overflow-y-auto">
+        <!-- Logo/Title -->
+        <div class="flex items-center space-x-2 border-b border-indigo-400 pb-4">
+            <i data-lucide="book-open-text" class="w-8 h-8 text-white"></i>
+            <h1 class="text-2xl font-bold tracking-wider">LibSys</h1>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-2">
+            <a href="library_dashboard.html" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-indigo-700 transition duration-150">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="books_inventory.html" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-indigo-700 transition duration-150">
+                <i data-lucide="book" class="w-5 h-5"></i>
+                <span>Books Inventory</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-indigo-700 transition duration-150">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span>Members & Students</span>
+            </a>
+            <!-- Highlighted link for current page -->
+            <a href="#" class="flex items-center space-x-3 p-3 rounded-xl bg-indigo-700 font-semibold hover:bg-indigo-800 transition duration-150 shadow-lg">
+                <i data-lucide="history" class="w-5 h-5"></i>
+                <span>Issue History & Txn</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-indigo-700 transition duration-150">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <!-- User Profile Placeholder -->
+        <div class="absolute bottom-0 left-0 w-full p-4 border-t border-indigo-400">
+            <div class="flex items-center space-x-3 p-2 hover:bg-indigo-700 rounded-lg cursor-pointer">
+                <div class="w-10 h-10 bg-indigo-200 rounded-full flex items-center justify-center text-primary font-bold text-lg">A</div>
+                <div>
+                    <p class="text-sm font-semibold">Admin User</p>
+                    <p class="text-xs text-indigo-200">Librarian</p>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black opacity-50 z-20 hidden sm:hidden"></div>
+
+    <!-- 
+        ==================================================
+        2. MAIN CONTENT AREA (Scrollable)
+        ==================================================
+    -->
+    <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 flex flex-col">
+        <!-- Top Bar / Header (Sticky) -->
+        <header class="flex items-center justify-between p-4 bg-white shadow-md sticky top-0 z-10">
+            <button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="text-gray-600 sm:hidden focus:outline-none">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-xl font-semibold text-gray-800">Book Transactions</h2>
+            
+            <div class="flex items-center space-x-4">
+                <button class="text-gray-500 hover:text-primary transition duration-150">
+                    <i data-lucide="bell" class="w-6 h-6"></i>
+                </button>
+                <div class="w-8 h-8 bg-gray-200 rounded-full">
+                    <!-- User Avatar -->
+                </div>
+            </div>
+        </header>
+
+        <!-- Transactions Content Area -->
+        <div class="p-6 md:p-10 flex-1 space-y-8">
+            
+            <!-- Issue/Return Cards Container -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Card 1: Issue Book Form -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold text-primary mb-6 flex items-center space-x-2">
+                        <i data-lucide="send" class="w-6 h-6"></i>
+                        <span>Issue Book</span>
+                    </h3>
+                    
+                    <form class="space-y-4">
+                        <div>
+                            <label for="issue_book_id" class="block text-sm font-medium text-gray-700 mb-1">Book ISBN or Title:</label>
+                            <input type="text" id="issue_book_id" placeholder="Enter ISBN or Title" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary transition duration-150" required>
+                        </div>
+                        
+                        <div>
+                            <label for="issue_member_id" class="block text-sm font-medium text-gray-700 mb-1">Member ID or Name:</label>
+                            <input type="text" id="issue_member_id" placeholder="Enter Member ID or Name" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary transition duration-150" required>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="issue_date" class="block text-sm font-medium text-gray-700 mb-1">Issue Date:</label>
+                                <input type="date" id="issue_date" value="2025-01-01"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary transition duration-150" required>
+                            </div>
+                            <div>
+                                <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Due Date:</label>
+                                <input type="date" id="due_date" value="2025-01-15"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary transition duration-150" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full flex items-center justify-center space-x-2 py-3 mt-6 bg-primary text-white font-semibold rounded-xl hover:bg-indigo-700 transition duration-200 shadow-lg shadow-primary/30">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            <span>Confirm Issue</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card 2: Return Book Form -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold text-orange-600 mb-6 flex items-center space-x-2">
+                        <i data-lucide="undo-2" class="w-6 h-6"></i>
+                        <span>Return Book</span>
+                    </h3>
+                    
+                    <form class="space-y-4">
+                        <div>
+                            <label for="return_txn_id" class="block text-sm font-medium text-gray-700 mb-1">Transaction ID (Optional):</label>
+                            <input type="text" id="return_txn_id" placeholder="Enter Transaction ID" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-orange-600 focus:border-orange-600 transition duration-150">
+                        </div>
+                        
+                        <div>
+                            <label for="return_book_id" class="block text-sm font-medium text-gray-700 mb-1">Book ISBN or Title:</label>
+                            <input type="text" id="return_book_id" placeholder="Enter Book ISBN or Title" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-orange-600 focus:border-orange-600 transition duration-150" required>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="return_date" class="block text-sm font-medium text-gray-700 mb-1">Return Date:</label>
+                                <input type="date" id="return_date" value="2025-01-05"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-orange-600 focus:border-orange-600 transition duration-150" required>
+                            </div>
+                            <div>
+                                <label for="fine_amount" class="block text-sm font-medium text-gray-700 mb-1">Calculated Fine (₹):</label>
+                                <input type="text" id="fine_amount" value="₹ 0.00" readonly
+                                       class="w-full px-4 py-3 border border-gray-200 bg-gray-50 rounded-xl" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full flex items-center justify-center space-x-2 py-3 mt-6 bg-orange-600 text-white font-semibold rounded-xl hover:bg-orange-700 transition duration-200 shadow-lg shadow-orange-600/30">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                            <span>Confirm Return & Fine</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Recent Transaction History Table -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Transaction History (Last 10)</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Txn ID</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Book Title</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issue Date</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            
+                            <!-- Transaction 1: Overdue -->
+                            <tr class="hover:bg-red-50">
+                                <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">TXN-4501</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 hidden sm:table-cell">The Secret Garden</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">Aakash Sharma</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">2024-12-10</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-red-600 font-bold">2024-12-25</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Overdue</span>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                    <button title="View Details" class="text-primary hover:text-indigo-700">
+                                        <i data-lucide="external-link" class="w-5 h-5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Transaction 2: Issued (Current) -->
+                            <tr class="hover:bg-yellow-50">
+                                <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">TXN-4502</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 hidden sm:table-cell">Quantum Computing Basics</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">Priya Singh</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">2025-01-01</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">2025-01-15</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Issued</span>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                    <button title="View Details" class="text-primary hover:text-indigo-700">
+                                        <i data-lucide="external-link" class="w-5 h-5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            
+                            <!-- Transaction 3: Returned -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">TXN-4503</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 hidden sm:table-cell">Advanced Microeconomics</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">Rohit Verma</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">2024-11-20</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-700">2024-12-05</td>
+                                <td class="px-4 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Returned</span>
+                                </td>
+                                <td class="px-4 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                    <button title="View Details" class="text-primary hover:text-indigo-700">
+                                        <i data-lucide="external-link" class="w-5 h-5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer (Sticky) -->
+        <footer class="p-4 text-center text-sm text-gray-500 border-t mt-auto">
+            &copy; 2025 College LibSys. All rights reserved.
+        </footer>
+    </main>
+
+    <!-- 
+        ==================================================
+        3. JAVASCRIPT FOR RESPONSIVENESS (Sidebar Toggle)
+        ==================================================
+    -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        
+        function toggleSidebar() {
+            const isHidden = sidebar.classList.contains('-translate-x-full');
+            
+            if (isHidden) {
+                // Show sidebar
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling background
+            } else {
+                // Hide sidebar
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = 'auto'; // Re-enable background scrolling
+            }
+        }
+
+        // Handle resize event to manage sidebar visibility on different breakpoints
+        window.addEventListener('resize', () => {
+            // sm: 640px breakpoint in Tailwind
+            if (window.innerWidth >= 640) {
+                 // On desktop, ensure sidebar is visible and overflow is auto
+                 sidebar.classList.remove('-translate-x-full');
+                 overlay.classList.add('hidden');
+                 document.body.style.overflow = 'auto'; 
+            } else if (window.innerWidth < 640 && !sidebar.classList.contains('-translate-x-full')) {
+                 // If resized to mobile AND sidebar is open, keep overlay visible and body locked
+                 overlay.classList.remove('hidden');
+                 document.body.style.overflow = 'hidden'; 
+            } else if (window.innerWidth < 640 && sidebar.classList.contains('-translate-x-full')) {
+                 // If resized to mobile AND sidebar is closed
+                 overlay.classList.add('hidden');
+                 document.body.style.overflow = 'auto'; 
+            }
+        });
+
+        // Initial setup for desktop view (ensuring visibility on load)
+        if (window.innerWidth >= 640) {
+             sidebar.classList.remove('-translate-x-full');
+        }
+    </script>
+
+</body>
+</html>
